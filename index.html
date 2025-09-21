@@ -1,0 +1,1826 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Adivinhe a Carta 🎩🃏</title>
+<style>
+  body { font-family: Arial, sans-serif; background:#081229; color:#fff; text-align:center; padding:20px; }
+  h1 { color:#ffd54f; }
+  .avatar { width:90px; margin:10px; vertical-align:middle; }
+  .pergunta { margin:18px 0; background:rgba(255,255,255,0.03); padding:12px; border-radius:8px; display:inline-block; width:95%; max-width:1000px; }
+  .tabela-cartas { display:flex; flex-wrap:wrap; justify-content:center; }
+  .enviar { background:#ff6f00; border:none; color:#fff; padding:10px 18px; font-size:1rem; border-radius:8px; cursor:pointer; margin-top:12px; }
+  .resultado { margin-top:22px; font-size:1.2rem; font-weight:bold; color:#ffd54f; }
+  .controls { margin-top:10px; }
+  .estrelas { position:fixed; top:0; left:0; width:100%; height:100%; z-index:0; pointer-events:none; }
+  .confetti-canvas { position:fixed; left:0; top:0; width:100%; height:100%; pointer-events:none; z-index:9999; }
+  .mute-btn { margin-left:8px; padding:6px 10px; border-radius:6px; border:none; cursor:pointer; }
+  
+.scene {
+  width: 80px;
+  height: 120px;
+  margin: 4px;
+  perspective: 600px;
+  display:inline-block;
+}
+.carta {
+  width: 100%;
+  height: 100%;
+  position: relative;
+  transform-style: preserve-3d;
+  transition: transform 0.8s;
+  border-radius: 8px;
+  box-shadow: 2px 2px 6px rgba(0,0,0,0.4);
+  transform: rotateY(0deg); /* começa virada para baixo */
+}
+.carta.revelada { transform: rotateY(180deg); }
+.face {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  backface-visibility: hidden;
+  border-radius: 8px;
+  border:2px solid #000;
+  display:flex;
+  flex-direction:column;
+  justify-content:space-between;
+  font-weight:bold;
+}
+.face.frente { background:#fff; transform: rotateY(180deg); }
+.face.verso { background:#005; }
+.valor { font-size: 16px; margin:4px; }
+.valor.topo { text-align:left; }
+.valor.baixo { text-align:right; transform: rotate(180deg); }
+.naipe { font-size:32px; text-align:center; }
+.red { color:red; }
+.black { color:black; }
+
+/* Responsividade para celular */
+@media (max-width:600px){
+  .scene { width: 65px; height: 95px; }
+  .valor { font-size: 14px; }
+  .naipe { font-size: 26px; }
+  .enviar { width:95%; font-size:1.1rem; padding:14px; }
+  .pergunta { font-size:1.1rem; }
+}
+
+</style>
+</head>
+<body>
+  <h1>🎩 Adivinhe a Carta</h1>
+  <p>Pense em uma carta do baralho (52 cartas). Responda "Sim" se a sua carta aparece na tabela, ou "Não" se não aparece.</p>
+  <div>
+    <img src="avatar_barba.png" alt="Mago com barba" class="avatar">
+    <img src="avatar_sem_barba.png" alt="Mago sem barba" class="avatar">
+  </div>
+
+  <form id="formCartas">
+
+    <div class="pergunta" id="pergunta1">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#ffeb3b;">Tabela 1</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">A♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">A♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">3♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">3♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">5♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">5♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">7♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">7♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">9♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">9♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">J♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">J♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">K♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">2♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">2♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">4♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">4♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">6♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">6♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">8♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">8♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">10♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">Q♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">Q♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">A♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">3♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">5♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">7♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">9♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">9♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">J♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">K♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">2♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">4♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">6♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">6♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">8♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">10♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">10♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">Q♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p1" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p1" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div class="pergunta" id="pergunta2">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#8bc34a;">Tabela 2</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">2♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">2♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">3♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">3♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">6♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">6♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">7♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">7♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">10♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">J♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">J♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">A♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">A♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">2♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">2♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">5♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">5♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">6♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">6♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">9♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">9♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">10♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">K♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">A♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">4♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">5♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">8♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">9♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">9♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">Q♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">K♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">3♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">4♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">7♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">8♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">J♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">Q♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p2" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p2" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div class="pergunta" id="pergunta3">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#03a9f4;">Tabela 3</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">4♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">4♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">5♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">5♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">6♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">6♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">7♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">7♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">Q♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">Q♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">K♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">A♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">A♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">2♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">2♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">7♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">7♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">8♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">8♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">9♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">9♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">10♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">2♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">3♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">4♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">5♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">10♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">10♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">J♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">Q♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">K♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">5♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">6♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">6♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">7♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">8♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">K♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p3" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p3" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div class="pergunta" id="pergunta4">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#e91e63;">Tabela 4</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">8♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">8♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">9♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">9♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">10♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">J♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">J♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">Q♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">Q♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♥</div>
+              <div class="naipe red">♥</div>
+              <div class="valor baixo red">K♥</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">A♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">A♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">2♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">2♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">J♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">J♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">Q♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">Q♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">K♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">A♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">2♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">3♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">4♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">5♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">A♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">2♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">3♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">4♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">5♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">6♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">6♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">7♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">8♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p4" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p4" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div class="pergunta" id="pergunta5">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#ff9800;">Tabela 5</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">3♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">3♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">4♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">4♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">5♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">5♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">6♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">6♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">7♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">7♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">8♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">8♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">9♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">9♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">10♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">10♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">J♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">J♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">Q♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">Q♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta red">
+            <div class="face frente">
+              <div class="valor topo red">K♦</div>
+              <div class="naipe red">♦</div>
+              <div class="valor baixo red">K♦</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">A♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">2♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">3♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">4♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">5♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">9♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">9♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">10♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">10♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">J♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">Q♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">K♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p5" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p5" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div class="pergunta" id="pergunta6">
+      <div style="text-align:left; margin-bottom:8px;"><strong>Sua carta está nesta tabela?</strong></div>
+      <div class="tabela-bloco"><h3 style="color:#9c27b0;">Tabela 6</h3><div class="tabela-cartas">
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">6♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">6♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">7♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">8♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">9♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">9♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">10♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">10♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">J♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">Q♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♣</div>
+              <div class="naipe black">♣</div>
+              <div class="valor baixo black">K♣</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">A♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">A♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">2♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">2♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">3♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">3♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">4♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">4♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">5♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">5♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">6♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">6♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">7♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">7♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">8♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">8♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">9♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">9♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">10♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">10♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">J♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">J♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">Q♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">Q♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        
+        <div class="scene">
+          <div class="carta black">
+            <div class="face frente">
+              <div class="valor topo black">K♠</div>
+              <div class="naipe black">♠</div>
+              <div class="valor baixo black">K♠</div>
+            </div>
+            <div class="face verso"></div>
+          </div>
+        </div>
+        </div></div><br/>
+      <div style="margin-top:8px; text-align:left;">
+        <label><input type="radio" name="p6" value="sim"> Sim</label>
+        &nbsp;&nbsp;&nbsp;
+        <label><input type="radio" name="p6" value="nao"> Não</label>
+      </div>
+    </div>
+    
+    <div style="margin-top:18px;">
+      <button type="button" class="enviar" onclick="revelarCarta()">Revelar Carta</button>
+      <button type="button" class="enviar" onclick="participarNovamente()">🔄 Participar novamente</button>
+    </div>
+  </form>
+
+  <div class="controls">
+    <button id="toggleVoice" class="mute-btn">🔊 Voz: Ligada</button>
+    <button id="toggleSound" class="mute-btn">🔈 Som mágico: Ligado</button>
+  </div>
+
+  <div class="resultado" id="resultado">Nenhuma carta revelada ainda</div>
+
+  <div class="estrelas"></div>
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <!-- VLibras -->
+  <div vw class="enabled">
+    <div vw-access-button class="active"></div>
+    <div vw-plugin-wrapper>
+      <div class="vw-plugin-top-wrapper"></div>
+    </div>
+  </div>
+  <script src="https://vlibras.gov.br/app/vlibras-plugin.js"></script>
+  <script>new window.VLibras.Widget('https://vlibras.gov.br/app');</script>
+
+  <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.9.2/dist/confetti.browser.min.js"></script>
+  <script>
+    const ranks = ["A","2","3","4","5","6","7","8","9","10","J","Q","K"];
+    const suits = [{"sym":"♥","name":"Copas"},{"sym":"♦","name":"Ouros"},{"sym":"♣","name":"Paus"},{"sym":"♠","name":"Espadas"}];
+    let voiceEnabled = true;
+    let soundEnabled = true;
+    document.getElementById('toggleVoice').addEventListener('click', function(){ voiceEnabled = !voiceEnabled; this.textContent = voiceEnabled ? '🔊 Voz: Ligada' : '🔇 Voz: Desligada'; });
+    document.getElementById('toggleSound').addEventListener('click', function(){ soundEnabled = !soundEnabled; this.textContent = soundEnabled ? '🔈 Som mágico: Ligado' : '🔈 Som mágico: Desligado'; });
+    function speak(text){ if(!voiceEnabled) return; try{ const u = new SpeechSynthesisUtterance(text); u.lang = 'pt-BR'; speechSynthesis.cancel(); speechSynthesis.speak(u);}catch(e){} }
+    function playSound(){ if(!soundEnabled) return; const a = document.getElementById('somMagico'); if(a) a.play().catch(()=>{}); }
+    function revelarCarta(){
+      let numero = 0;
+
+      var radios1 = document.getElementsByName('p1');
+      var marked1 = null;
+      for(var r=0;r<radios1.length;r++){ if(radios1[r].checked) marked1 = radios1[r].value; }
+      if(marked1 === 'sim') numero += 1;
+    
+      var radios2 = document.getElementsByName('p2');
+      var marked2 = null;
+      for(var r=0;r<radios2.length;r++){ if(radios2[r].checked) marked2 = radios2[r].value; }
+      if(marked2 === 'sim') numero += 2;
+    
+      var radios3 = document.getElementsByName('p3');
+      var marked3 = null;
+      for(var r=0;r<radios3.length;r++){ if(radios3[r].checked) marked3 = radios3[r].value; }
+      if(marked3 === 'sim') numero += 4;
+    
+      var radios4 = document.getElementsByName('p4');
+      var marked4 = null;
+      for(var r=0;r<radios4.length;r++){ if(radios4[r].checked) marked4 = radios4[r].value; }
+      if(marked4 === 'sim') numero += 8;
+    
+      var radios5 = document.getElementsByName('p5');
+      var marked5 = null;
+      for(var r=0;r<radios5.length;r++){ if(radios5[r].checked) marked5 = radios5[r].value; }
+      if(marked5 === 'sim') numero += 16;
+    
+      var radios6 = document.getElementsByName('p6');
+      var marked6 = null;
+      for(var r=0;r<radios6.length;r++){ if(radios6[r].checked) marked6 = radios6[r].value; }
+      if(marked6 === 'sim') numero += 32;
+    
+      if(numero <= 0 || numero > 52){
+        document.getElementById('resultado').innerHTML = 'Não foi possível identificar a carta — responda todas as perguntas.';
+        speak('Não foi possível identificar a carta. Por favor responda todas as perguntas.');
+        return;
+      }
+      const idx = numero - 1;
+      const rank = ranks[idx % 13];
+      const suit = suits[Math.floor(idx / 13)];
+      const cardLabel = rank + ' ' + suit.sym + ' (' + rank + ' de ' + suit.name + ')';
+      document.getElementById('resultado').innerHTML = '🎩 <strong>A carta que você pensou é: ' + cardLabel + '!</strong><br><br>🙌 Agradecemos a sua participação.<br>👨‍🏫 Professores: Rafael Oliveira e Ronaldo Soares';
+      speak('A carta que você pensou é ' + rank + ' de ' + suit.name);
+      playSound();
+      confetti({ particleCount: 180, spread: 90, origin: { y: 0.6 } });
+    }
+    function participarNovamente(){
+      document.getElementById('formCartas').reset();
+      document.getElementById('resultado').textContent = 'Nenhuma carta revelada ainda';
+      window.scrollTo({top:0, behavior:'smooth'});
+    }
+    (function(){
+      // estrelas no fundo
+      var container = document.querySelector('.estrelas');
+      for(var i=0;i<60;i++){
+        var s = document.createElement('div');
+        s.className='estrela';
+        s.style.top=(Math.random()*100)+'vh';
+        s.style.left=(Math.random()*100)+'vw';
+        s.style.width=(1+Math.random()*3)+'px';
+        s.style.height=s.style.width;
+        s.style.background='rgba(255,255,255,'+(0.2+Math.random()*0.8)+')';
+        s.style.position='absolute';
+        s.style.borderRadius='50%';
+        s.style.animation='piscar '+(1+Math.random()*3)+'s infinite alternate';
+        container.appendChild(s);
+      }
+      // animação flip automático
+      const cartas = document.querySelectorAll('.carta');
+      cartas.forEach((carta,i)=>{
+        setTimeout(()=>{{ carta.classList.add('revelada'); }}, i*120);
+      });
+    })();
+  </script>
+  <audio id="somMagico" src="som-magico.mp3" preload="auto"></audio>
+</body>
+</html>
